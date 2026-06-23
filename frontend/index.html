@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Aviation Oversight | Risk-Based Surveillance Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-shield-halved brand-logo"></i>
+                <div class="brand-text">
+                    <h1>AERO<strong>SHIELD</strong></h1>
+                    <span>Predictive Oversight</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="btn-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" id="btn-operators">
+                    <i class="fa-solid fa-plane-departure"></i> Fleet Directory
+                </a>
+                <a href="#" class="nav-item" id="btn-simulator">
+                    <i class="fa-solid fa-sliders"></i> Risk Simulator
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator online"></div>
+                <div class="footer-info">
+                    <p class="user-role">Lead Inspector</p>
+                    <p class="system-time">System Active</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h2>Risk-Based Surveillance Dashboard</h2>
+                    <p class="subtitle">Predicting high-risk operators and targeting inspection resources</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-import" id="btn-import-data"><i class="fa-solid fa-file-import"></i> Import Dataset</button>
+                    <div class="time-stamp">
+                        <i class="fa-regular fa-clock"></i> <span id="current-date-display">June 23, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="content-view active">
+                <!-- Overview Stats Grid -->
+                <section class="stats-grid">
+                    <div class="stat-card glass-panel border-red">
+                        <div class="stat-icon red-glow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-label">High Risk Operators</span>
+                            <h3 class="stat-value" id="count-red">-</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel border-yellow">
+                        <div class="stat-icon yellow-glow"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-label">Medium Risk Operators</span>
+                            <h3 class="stat-value" id="count-yellow">-</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel border-green">
+                        <div class="stat-icon green-glow"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-label">Low Risk Operators</span>
+                            <h3 class="stat-value" id="count-green">-</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-panel border-primary">
+                        <div class="stat-icon primary-glow"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-label">Avg Risk Score</span>
+                            <h3 class="stat-value" id="avg-risk-score">-</h3>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Visualizations -->
+                <section class="charts-section">
+                    <div class="chart-container glass-panel">
+                        <h3>Risk Score by Operator Type</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container glass-panel">
+                        <h3>Key Risk Drivers Across Fleet</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="driversChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- High-Risk Surveillance Alerts Section -->
+                <section class="dashboard-alerts-section glass-panel">
+                    <div class="alerts-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color: hsl(var(--color-red));"></i> High-Risk Surveillance Alerts</h3>
+                        <p>Operators requiring immediate inspection or audit intervention based on predictive risk scores.</p>
+                    </div>
+                    <div class="alerts-list-wrapper">
+                        <table class="alerts-table">
+                            <thead>
+                                <tr>
+                                    <th>Operator ID</th>
+                                    <th>Operator Name</th>
+                                    <th>Type</th>
+                                    <th>Risk Level</th>
+                                    <th>Risk Score</th>
+                                    <th>Active Findings</th>
+                                    <th>Last Audited</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-alerts-tbody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Fleet Directory View -->
+            <div id="view-operators" class="content-view">
+                <!-- Main Work Area Split Screen -->
+                <section class="split-view">
+                    <!-- Left: Operator List -->
+                    <div class="list-container glass-panel">
+                        <div class="list-header">
+                            <h3>Surveillance Queue</h3>
+                            <div class="search-filter-row">
+                                <div class="search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="search-input" placeholder="Search Operator...">
+                                </div>
+                                <select id="filter-type" class="filter-select">
+                                    <option value="">All Types</option>
+                                    <option value="Commercial Airline">Commercial Airline</option>
+                                    <option value="Cargo Operator">Cargo Operator</option>
+                                    <option value="Maintenance (MRO)">Maintenance (MRO)</option>
+                                    <option value="Flight School">Flight School</option>
+                                    <option value="Drone Operator">Drone Operator</option>
+                                </select>
+                                <select id="filter-risk" class="filter-select">
+                                    <option value="">All Risks</option>
+                                    <option value="Red">High (Red)</option>
+                                    <option value="Yellow">Medium (Yellow)</option>
+                                    <option value="Green">Low (Green)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="operator-list" id="operator-list-container">
+                            <!-- Operator items will be rendered by JS -->
+                            <div class="loading-state">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Loading aviation intelligence...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Detailed Operator Panel -->
+                    <div class="detail-container glass-panel" id="operator-details-panel">
+                        <div class="empty-detail-state" id="empty-details">
+                            <i class="fa-solid fa-plane-slash"></i>
+                            <h4>No Operator Selected</h4>
+                            <p>Select an operator from the queue to view explainable risk factors, predictive metrics, and inspection history.</p>
+                        </div>
+                        
+                        <div class="detail-content hidden" id="operator-details-content">
+                            <!-- Header Info -->
+                            <div class="detail-header-info">
+                                <div>
+                                    <span class="badge" id="detail-org-type">Commercial</span>
+                                    <h3 id="detail-op-name">AeroStar Airlines</h3>
+                                    <p class="location-text"><i class="fa-solid fa-location-dot"></i> <span id="detail-location">Chicago, IL (Great Lakes)</span></p>
+                                </div>
+                                <div class="risk-badge-large" id="detail-risk-badge">
+                                    <span class="risk-number" id="detail-risk-score">82</span>
+                                    <span class="risk-label" id="detail-risk-level">HIGH RISK</span>
+                                </div>
+                            </div>
+
+                            <!-- Fleet Info -->
+                            <div class="fleet-metrics-row">
+                                <div class="fleet-metric">
+                                    <span class="metric-label">Fleet Size</span>
+                                    <span class="metric-val" id="detail-fleet-size">142</span>
+                                </div>
+                                <div class="fleet-metric">
+                                    <span class="metric-label">Last Audited</span>
+                                    <span class="metric-val" id="detail-last-audit">14 mos ago</span>
+                                </div>
+                                <div class="fleet-metric">
+                                    <span class="metric-label">Open Findings</span>
+                                    <span class="metric-val" id="detail-open-findings">5</span>
+                                </div>
+                            </div>
+
+                            <!-- Explainable AI Panel -->
+                            <div class="xai-section">
+                                <h4><i class="fa-solid fa-brain"></i> Explainable AI (XAI) Risk Factors</h4>
+                                <p class="xai-sub">Primary reasons for this operator's predictive risk score:</p>
+                                <div class="xai-reasons-list" id="detail-xai-list">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- What-If Simulator Panel (Quick Access) -->
+                            <div class="quick-sim-section">
+                                <div class="section-title-row">
+                                    <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Mitigation Simulator</h4>
+                                    <button class="btn-reset" id="btn-reset-sim">Reset</button>
+                                </div>
+                                <p class="xai-sub">Model safety interventions to see predicted risk changes:</p>
+                                <div class="sim-controls-grid">
+                                    <div class="control-group">
+                                        <label for="sim-input-recency">Surveillance Recency (months)</label>
+                                        <div class="slider-val-row">
+                                            <input type="range" id="sim-input-recency" min="0" max="24" value="12">
+                                            <span class="slider-val" id="sim-val-recency">12m</span>
+                                        </div>
+                                    </div>
+                                    <div class="control-group">
+                                        <label for="sim-input-critical">Unresolved Critical Findings</label>
+                                        <div class="counter-val-row">
+                                            <button class="btn-counter" onclick="adjustCounter('sim-input-critical', -1)">-</button>
+                                            <input type="number" id="sim-input-critical" min="0" max="10" value="0">
+                                            <button class="btn-counter" onclick="adjustCounter('sim-input-critical', 1)">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="control-group">
+                                        <label for="sim-input-major">Unresolved Major Findings</label>
+                                        <div class="counter-val-row">
+                                            <button class="btn-counter" onclick="adjustCounter('sim-input-major', -1)">-</button>
+                                            <input type="number" id="sim-input-major" min="0" max="20" value="0">
+                                            <button class="btn-counter" onclick="adjustCounter('sim-input-major', 1)">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="control-group">
+                                        <label for="sim-input-delay">Corrective Action Delay (days)</label>
+                                        <div class="slider-val-row">
+                                            <input type="range" id="sim-input-delay" min="0" max="180" value="0">
+                                            <span class="slider-val" id="sim-val-delay">0d</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sim-output-box">
+                                    <div class="sim-compare-item">
+                                        <span class="sim-compare-label">Current Risk</span>
+                                        <span class="sim-compare-val" id="sim-current-val">-</span>
+                                    </div>
+                                    <div class="sim-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                                    <div class="sim-compare-item">
+                                        <span class="sim-compare-label">Simulated Risk</span>
+                                        <span class="sim-compare-val" id="sim-predicted-val">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Historical Audit Log -->
+                            <div class="audit-history-section">
+                                <h4><i class="fa-solid fa-history"></i> Audit & Finding History</h4>
+                                <div class="timeline" id="detail-timeline">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Standalone Simulator View -->
+            <div id="view-simulator" class="content-view">
+                <div class="standalone-sim-layout">
+                    <!-- Left: Controls -->
+                    <div class="standalone-sim-controls glass-panel">
+                        <h3><i class="fa-solid fa-sliders"></i> Simulator Inputs</h3>
+                        <p class="xai-sub">Manually adjust operator metrics to predict and evaluate risk outcomes.</p>
+                        
+                        <div class="control-group-standalone">
+                            <label for="stand-sim-template">Load Operator Template (Optional)</label>
+                            <select id="stand-sim-template" class="filter-select select-full-width">
+                                <option value="">-- New Sandbox Template --</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        
+                        <div class="control-group-standalone">
+                            <label for="stand-sim-type">Organization Type</label>
+                            <select id="stand-sim-type" class="filter-select select-full-width">
+                                <option value="Commercial Airline">Commercial Airline</option>
+                                <option value="Cargo Operator">Cargo Operator</option>
+                                <option value="Maintenance (MRO)">Maintenance (MRO)</option>
+                                <option value="Flight School">Flight School</option>
+                                <option value="Drone Operator">Drone Operator</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group-standalone">
+                            <label for="stand-sim-fleet">Fleet Size</label>
+                            <input type="number" id="stand-sim-fleet" min="0" max="500" value="50" class="filter-select select-full-width">
+                        </div>
+
+                        <div class="control-group-standalone">
+                            <label for="stand-sim-recency">Surveillance Recency (months)</label>
+                            <div class="slider-val-row">
+                                <input type="range" id="stand-sim-recency" min="0" max="24" value="12">
+                                <span class="slider-val" id="stand-sim-val-recency">12m</span>
+                            </div>
+                        </div>
+
+                        <div class="control-group-standalone">
+                            <label>Unresolved Findings</label>
+                            <div class="standalone-findings-grid">
+                                <div class="finding-input-box">
+                                    <span class="finding-label-stand critical">Critical</span>
+                                    <div class="counter-val-row">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-critical', -1)">-</button>
+                                        <input type="number" id="stand-sim-critical" min="0" max="10" value="0">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-critical', 1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="finding-input-box">
+                                    <span class="finding-label-stand major">Major</span>
+                                    <div class="counter-val-row">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-major', -1)">-</button>
+                                        <input type="number" id="stand-sim-major" min="0" max="20" value="0">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-major', 1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="finding-input-box">
+                                    <span class="finding-label-stand minor">Minor</span>
+                                    <div class="counter-val-row">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-minor', -1)">-</button>
+                                        <input type="number" id="stand-sim-minor" min="0" max="30" value="0">
+                                        <button class="btn-counter" onclick="adjustCounter('stand-sim-minor', 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-group-standalone">
+                            <label for="stand-sim-delay">Corrective Action Delay (days)</label>
+                            <div class="slider-val-row">
+                                <input type="range" id="stand-sim-delay" min="0" max="180" value="0">
+                                <span class="slider-val" id="stand-sim-val-delay">0d</span>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-reset" id="stand-sim-reset" style="margin-top: 10px; width: 100%; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px;">Reset Simulator</button>
+                    </div>
+
+                    <!-- Right: Results and Action items -->
+                    <div class="standalone-sim-results glass-panel">
+                        <h3><i class="fa-solid fa-chart-line"></i> Risk Assessment Prediction</h3>
+                        <p class="xai-sub">Simulated risk scoring based on the surveillance metric model.</p>
+                        
+                        <div class="standalone-score-box">
+                            <div class="gauge-widget">
+                                <span id="stand-sim-predicted-val" class="sim-large-val">-</span>
+                                <span class="sim-large-lbl">Risk Index</span>
+                            </div>
+                            <div class="risk-badge-large" id="stand-sim-badge">
+                                <span class="risk-label" id="stand-sim-predicted-level">GREEN</span>
+                            </div>
+                        </div>
+                        
+                        <div class="sim-breakdown-section">
+                            <h4>Risk Score Drivers Breakdown</h4>
+                            <div class="breakdown-bars">
+                                <div class="breakdown-bar-item">
+                                    <div class="breakdown-bar-header">
+                                        <span>Active Safety Findings</span>
+                                        <span id="stand-sim-score-findings">0 pts</span>
+                                    </div>
+                                    <div class="progress-track"><div class="progress-bar" id="stand-sim-bar-findings" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="breakdown-bar-item">
+                                    <div class="breakdown-bar-header">
+                                        <span>Corrective Action Delay</span>
+                                        <span id="stand-sim-score-delay">0 pts</span>
+                                    </div>
+                                    <div class="progress-track"><div class="progress-bar" id="stand-sim-bar-delay" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="breakdown-bar-item">
+                                    <div class="breakdown-bar-header">
+                                        <span>Surveillance Recency Gap</span>
+                                        <span id="stand-sim-score-recency">0 pts</span>
+                                    </div>
+                                    <div class="progress-track"><div class="progress-bar" id="stand-sim-bar-recency" style="width: 0%;"></div></div>
+                                </div>
+                                <div class="breakdown-bar-item">
+                                    <div class="breakdown-bar-header">
+                                        <span>Organization Baseline Bias</span>
+                                        <span id="stand-sim-score-bias">0 pts</span>
+                                    </div>
+                                    <div class="progress-track"><div class="progress-bar" id="stand-sim-bar-bias" style="width: 0%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="standalone-sim-recs">
+                            <h4><i class="fa-solid fa-clipboard-check"></i> Predictive Surveillance Action Plan</h4>
+                            <ul class="rec-list-container" id="stand-sim-recs-list">
+                                <!-- Dynamic recommendation cards -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Script triggers for count adjustments in simulator -->
+    <script>
+        function adjustCounter(id, delta) {
+            const input = document.getElementById(id);
+            if (input) {
+                let val = parseInt(input.value) || 0;
+                val = Math.max(parseInt(input.min) || 0, Math.min(parseInt(input.max) || 100, val + delta));
+                input.value = val;
+                // Dispatch input event so listeners trigger simulator updates
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+    </script>
+    <!-- Import Dataset Modal -->
+    <div id="import-modal" class="modal-overlay hidden">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-import"></i> Import Surveillance Dataset</h3>
+                <button class="btn-close-modal" id="btn-close-import"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Upload or paste a JSON array of operator inspections. This updates all dashboard statistics, charts, and queues in-memory for this session.</p>
+                
+                <div class="import-tabs">
+                    <button class="import-tab-btn active" id="tab-upload">Upload File</button>
+                    <button class="import-tab-btn" id="tab-paste">Paste JSON</button>
+                </div>
+                
+                <!-- Tab content 1: File Dropzone -->
+                <div class="import-tab-content active" id="import-content-upload">
+                    <div class="dropzone" id="dropzone">
+                        <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                        <p class="dropzone-text">Drag and drop your JSON data file here, or <span class="browse-link" id="browse-link" style="color: hsl(var(--color-primary)); cursor: pointer; font-weight: 600;">browse files</span></p>
+                        <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                    </div>
+                </div>
+                
+                <!-- Tab content 2: Textarea paste -->
+                <div class="import-tab-content" id="import-content-paste">
+                    <div class="textarea-wrapper">
+                        <textarea id="import-json-text" placeholder='[
+  {
+    "operator_id": "OP-1000",
+    "operator_name": "AeroStar Airlines",
+    "organization_type": "Commercial Airline",
+    "fleet_size": 142,
+    "city": "Seattle",
+    "state": "WA",
+    "region": "Northwest",
+    "inspections": []
+  }
+]'></textarea>
+                    </div>
+                </div>
+                
+                <div class="import-validation-msg hidden" id="import-validation-box">
+                    <i class="fa-solid fa-triangle-exclamation" id="val-icon"></i>
+                    <span id="import-validation-text">Validating...</span>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btn-cancel-import">Cancel</button>
+                <button class="btn-primary" id="btn-submit-import" disabled>Load Dataset</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data/processed_risk_data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
